@@ -1,0 +1,657 @@
+{
+	"info": {
+		"_postman_id": "7f8a9b0c-1d2e-3f4a-5b6c-7d8e9f0a1b2c",
+		"name": "gemApp API Collection",
+		"description": "Comprehensive collection for testing the gemApp gym management system. Based on Laravel v12 and Boost v2 architecture.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01. Auth",
+			"item": [
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "Signup",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Khaled\",\n  \"email\": \"sara@example.com\",\n  \"password\": \"secure_password\",\n  \"phone\": \"+201098765432\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/signup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"signup"
+							]
+						}
+					}
+				},
+				{
+					"name": "Social Redirect (Google)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/google/redirect",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"google",
+								"redirect"
+							]
+						}
+					}
+				},
+				{
+					"name": "Social Callback (Google)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"google_provider_access_token\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/google/callback",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"google",
+								"callback"
+							]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02. Onboarding & Profile",
+			"item": [
+				{
+					"name": "Get Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Auth Me (Refresh Token)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Gym discovery & Management",
+			"item": [
+				{
+					"name": "Search Gyms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms?q=elite&city=Cairo",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "elite"
+								},
+								{
+									"key": "city",
+									"value": "Cairo"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Gym Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Register Gym Chain (Onboarding Owner)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness\",\n  \"description\": \"Premium fitness chain across Cairo\",\n  \"logo_url\": \"https://cdn.example.com/logo.png\",\n  \"email\": \"hello@elitefitness.com\",\n  \"phone\": \"+20123456789\",\n  \"instagram\": \"@elitefitness\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Branch (Owner Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness — Maadi\",\n  \"address\": \"15 Road 9, Maadi, Cairo\",\n  \"city\": \"Cairo\",\n  \"opening_hours\": \"6am - 11pm\",\n  \"phone\": \"+20123456780\",\n  \"email\": \"maadi@elitefitness.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1/branches",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1",
+								"branches"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Membership Plans",
+			"item": [
+				{
+					"name": "Browse Plans for Gym",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/membership-plans",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"membership-plans"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Plan (Manager)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Monthly HIIT Pack\",\n  \"billing_type\": \"session\",\n  \"price\": 500.00,\n  \"sessions_per_cycle\": 12,\n  \"is_active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/membership-plans",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"membership-plans"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05. Memberships (Member)",
+			"item": [
+				{
+					"name": "Enroll / Purchase",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan_id\": 5,\n  \"payment_method\": \"payment_gateway_token\",\n  \"gym_id\": 1,\n  \"emergency_contact_name\": \"Jane Doe\",\n  \"emergency_contact_number\": \"+201...\",\n  \"health_info\": \"No allergies\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/memberships",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get My Memberships",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scan QR for Entry",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unique_code\": \"GYM-A3F2B9C1\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checkins/scan",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checkins",
+								"scan"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "06. Sessions (Coach & Manager)",
+			"item": [
+				{
+					"name": "List Sessions",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/sessions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions"
+							]
+						}
+					}
+				},
+				{
+					"name": "Generate Session QR (Coach)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/sessions/1/qr",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								"1",
+								"qr"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "07. Super Admin (Docs)",
+			"item": [
+				{
+					"name": "List All Gyms",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/super/gyms",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super",
+								"gyms"
+							]
+						}
+					}
+				},
+				{
+					"name": "Approve Gym",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/super/gyms/1/approve",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super",
+								"gyms",
+								"1",
+								"approve"
+							]
+						}
+					}
+				},
+				{
+					"name": "Impersonate Owner",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role\": \"owner\",\n  \"reason\": \"Debugging dashboard analytics issue\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/super/gyms/1/impersonate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super",
+								"gyms",
+								"1",
+								"impersonate"
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "your-jwt-token-here",
+			"type": "string"
+		},
+		{
+			"key": "admin_email",
+			"value": "admin@example.com",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "password",
+			"type": "string"
+		}
+	]
+}
