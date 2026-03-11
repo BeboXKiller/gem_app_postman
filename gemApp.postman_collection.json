@@ -194,7 +194,496 @@
 			]
 		},
 		{
-			"name": "03. Gym discovery & Management",
+			"name": "03. Owner - Gym Chain & Branches",
+			"item": [
+				{
+					"name": "Register Gym Chain",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness\",\n  \"description\": \"Premium fitness chain across Cairo\",\n  \"logo_url\": \"https://cdn.example.com/logo.png\",\n  \"email\": \"hello@elitefitness.com\",\n  \"phone\": \"+20123456789\",\n  \"instagram\": \"@elitefitness\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Chain Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Chain Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness Updated\",\n  \"description\": \"Updated description\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Access Policy",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"member_access_policy\": \"all_branches\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1/access-policy",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1",
+								"access-policy"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Branches",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1/branches",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1",
+								"branches"
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Branch",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness — Maadi\",\n  \"address\": \"15 Road 9, Maadi, Cairo\",\n  \"city\": \"Cairo\",\n  \"opening_hours\": \"6am - 11pm\",\n  \"phone\": \"+20123456780\",\n  \"email\": \"maadi@elitefitness.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gym-chains/1/branches",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gym-chains",
+								"1",
+								"branches"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Branch",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Elite Fitness — Maadi Updated\",\n  \"phone\": \"+20123456781\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Activate Branch",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/activate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"activate"
+							]
+						}
+					}
+				},
+				{
+					"name": "Deactivate Branch",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/deactivate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"deactivate"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Owner - Hierarchy & Subscription",
+			"item": [
+				{
+					"name": "Promote to Manager",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_id\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/managers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"managers"
+							]
+						}
+					}
+				},
+				{
+					"name": "Demote Manager",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/managers/5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"managers",
+								"5"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Gym Managers",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/managers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"managers"
+							]
+						}
+					}
+				},
+				{
+					"name": "View Subscription",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/subscription",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"subscription"
+							]
+						}
+					}
+				},
+				{
+					"name": "Assign Manager (Alternative)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_id\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/manager",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"manager"
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove Manager (Alternative)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/manager",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"manager"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05. Gym Discovery",
 			"item": [
 				{
 					"name": "Search Gyms",
@@ -238,83 +727,11 @@
 							]
 						}
 					}
-				},
-				{
-					"name": "Register Gym Chain (Onboarding Owner)",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness\",\n  \"description\": \"Premium fitness chain across Cairo\",\n  \"logo_url\": \"https://cdn.example.com/logo.png\",\n  \"email\": \"hello@elitefitness.com\",\n  \"phone\": \"+20123456789\",\n  \"instagram\": \"@elitefitness\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains"
-							]
-						}
-					}
-				},
-				{
-					"name": "Create Branch (Owner Only)",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness — Maadi\",\n  \"address\": \"15 Road 9, Maadi, Cairo\",\n  \"city\": \"Cairo\",\n  \"opening_hours\": \"6am - 11pm\",\n  \"phone\": \"+20123456780\",\n  \"email\": \"maadi@elitefitness.com\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/1/branches",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								"1",
-								"branches"
-							]
-						}
-					}
 				}
 			]
 		},
 		{
-			"name": "04. Membership Plans",
+			"name": "06. Membership Plans",
 			"item": [
 				{
 					"name": "Browse Plans for Gym",
@@ -330,6 +747,25 @@
 								"gyms",
 								"1",
 								"membership-plans"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Plan Details (Discovery)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/membership-plans/5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"membership-plans",
+								"5"
 							]
 						}
 					}
@@ -368,11 +804,47 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Update Plan (Manager)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Monthly HIIT Pack Updated\",\n  \"price\": 550.00\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/membership-plans/5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"membership-plans",
+								"5"
+							]
+						}
+					}
 				}
 			]
 		},
 		{
-			"name": "05. Memberships (Member)",
+			"name": "07. Memberships (Member)",
 			"item": [
 				{
 					"name": "Enroll / Purchase",
@@ -474,7 +946,7 @@
 			]
 		},
 		{
-			"name": "06. Sessions (Coach & Manager)",
+			"name": "08. Sessions (Coach & Manager)",
 			"item": [
 				{
 					"name": "List Sessions",
@@ -529,11 +1001,39 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Generate Gym QR (Manager)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/1/qr",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								"1",
+								"qr"
+							]
+						}
+					}
 				}
 			]
 		},
 		{
-			"name": "07. Super Admin (Docs)",
+			"name": "09. Super Admin (Docs)",
 			"item": [
 				{
 					"name": "List All Gyms",
