@@ -2,17 +2,17 @@
 	"info": {
 		"_postman_id": "7f8a9b0c-1d2e-3f4a-5b6c-7d8e9f0a1b2c",
 		"name": "gemApp API Collection",
-		"description": "Comprehensive collection for testing the gemApp gym management system. Based on Laravel v12 and Boost v2 architecture.",
+		"description": "Comprehensive collection for testing the gemApp gym management system. Organized by role-based access and lifecycle state (Onboarding vs. Active).",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "01. Auth",
-			"description": "Authentication endpoints for user login, signup, social authentication, and logout.",
+			"name": "01. Public",
+			"description": "Endpoints that do not require any authentication token.",
 			"item": [
 				{
 					"name": "Login",
-					"description": "Authenticates a user with email and password. Returns a long-lived JWT token and initial user metadata.",
+					"description": "Authenticates a user with email and password.",
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -39,7 +39,7 @@
 				},
 				{
 					"name": "Signup",
-					"description": "Registers a new user account. Users created here start with a `null` role and must complete onboarding.",
+					"description": "Registers a new user account (role: null).",
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -66,7 +66,7 @@
 				},
 				{
 					"name": "Social Redirect (Google)",
-					"description": "Generates the OAuth authorization URL for Google login. The client should open this URL.",
+					"description": "Generates the OAuth authorization URL.",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -85,7 +85,7 @@
 				},
 				{
 					"name": "Social Callback (Google)",
-					"description": "Finalizes social login by exchanging a provider access token for a system JWT. Creates an account if needed.",
+					"description": "Finalizes social login using a provider token.",
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -110,44 +110,16 @@
 							]
 						}
 					}
-				},
-				{
-					"name": "Logout",
-					"description": "Revokes the current authentication token by deleting it from the Redis cache.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/auth/logout",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"auth",
-								"logout"
-							]
-						}
-					}
 				}
 			]
 		},
 		{
-			"name": "02. Onboarding & Profile",
-			"description": "Endpoints accessible during the onboarding phase (role: null) or for retrieving general user profile data.",
+			"name": "02. Onboarding (role null)",
+			"description": "Endpoints accessible with a valid JWT but before a specific role or gym is assigned.",
 			"item": [
 				{
 					"name": "Get Profile",
-					"description": "Retrieves the full profile of the authenticated user, including role and gym assignment.",
+					"description": "Retrieves profile details for onboarding users.",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -174,7 +146,7 @@
 				},
 				{
 					"name": "Auth Me (Refresh Token)",
-					"description": "Used after enrollment to exchange a stale `role: null` token for a fresh token reflecting the new role.",
+					"description": "Upgrades token after enrollment/promotion.",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -199,16 +171,10 @@
 							]
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "03. Owner - Gym Chain & Branches",
-			"description": "Actions for Chain Owners: registering brands, managing branches, and updating chain-level policies.",
-			"item": [
+				},
 				{
-					"name": "Register Gym Chain",
-					"description": "Registers a new gym brand and promotes the current user to the `owner` role.",
+					"name": "Register Gym Chain (Becomes Owner)",
+					"description": "Registers a chain and promotes user to owner.",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -224,7 +190,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness\",\n  \"description\": \"Premium fitness chain across Cairo\",\n  \"logo_url\": \"https://cdn.example.com/logo.png\",\n  \"email\": \"hello@elitefitness.com\",\n  \"phone\": \"+20123456789\",\n  \"instagram\": \"@elitefitness\"\n}",
+							"raw": "{\n  \"name\": \"Elite Fitness\",\n  \"description\": \"Chain description\",\n  \"logo_url\": \"https://...\",\n  \"email\": \"owner@elite.com\",\n  \"phone\": \"+201...\",\n  \"instagram\": \"@elite\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -243,509 +209,23 @@
 					}
 				},
 				{
-					"name": "Get Chain Details",
-					"description": "Returns details of a specific gym chain owned by the authenticated user.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/:gym_chain",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								":gym_chain"
-							],
-							"variable": [
-								{
-									"key": "gym_chain",
-									"value": "1",
-									"description": "The unique identifier of the gym chain."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Update Chain Details",
-					"description": "Updates metadata for an existing gym chain.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness Updated\",\n  \"description\": \"Updated description\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/:gym_chain",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								":gym_chain"
-							],
-							"variable": [
-								{
-									"key": "gym_chain",
-									"value": "1",
-									"description": "The unique identifier of the gym chain."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Update Access Policy",
-					"description": "Toggles between 'branch_only' and 'all_branches' access for chain members.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"member_access_policy\": \"all_branches\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/:gym_chain/access-policy",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								":gym_chain",
-								"access-policy"
-							],
-							"variable": [
-								{
-									"key": "gym_chain",
-									"value": "1",
-									"description": "The unique identifier of the gym chain."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "List Branches",
-					"description": "Lists all gym branches (locations) under a specific chain.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/:gym_chain/branches?per_page=15",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								":gym_chain",
-								"branches"
-							],
-							"query": [
-								{
-									"key": "per_page",
-									"value": "15",
-									"description": "Number of branches to return per page."
-								}
-							],
-							"variable": [
-								{
-									"key": "gym_chain",
-									"value": "1",
-									"description": "The identifier of the parent chain."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Add Branch",
-					"description": "Creates a new physical gym location under the owner's chain.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness — Maadi\",\n  \"address\": \"15 Road 9, Maadi, Cairo\",\n  \"city\": \"Cairo\",\n  \"opening_hours\": \"6am - 11pm\",\n  \"phone\": \"+20123456780\",\n  \"email\": \"maadi@elitefitness.com\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gym-chains/:gym_chain/branches",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gym-chains",
-								":gym_chain",
-								"branches"
-							],
-							"variable": [
-								{
-									"key": "gym_chain",
-									"value": "1",
-									"description": "The identifier of the parent chain."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Update Branch",
-					"description": "Updates branch-level details such as contact info or operational status.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Elite Fitness — Maadi Updated\",\n  \"phone\": \"+20123456781\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1",
-									"description": "The identifier of the specific branch/gym."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Activate Branch",
-					"description": "Re-enables an inactive branch, resuming check-ins and enrollments.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/activate",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym",
-								"activate"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1",
-									"description": "The identifier of the branch to activate."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Deactivate Branch",
-					"description": "Temporarily disables a branch. Notifies members and prevents new sessions/enrollments.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/deactivate",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								"1",
-								"deactivate"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1",
-									"description": "The identifier of the branch to deactivate."
-								}
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "04. Owner - Hierarchy & Subscription",
-			"description": "Owner-exclusive actions for managing branch staff (managers) and viewing SaaS billing limits.",
-			"item": [
-				{
-					"name": "Promote to Manager",
-					"description": "Grants an existing user the `manager` role for a specific branch.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"user_id\": 10\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/managers",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym",
-								"managers"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1",
-									"description": "The gym identifier."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Demote Manager",
-					"description": "Removes the manager role from a user. Only works if they were promoted by the current owner.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/managers/:managerId",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym",
-								"managers",
-								":managerId"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1"
-								},
-								{
-									"key": "managerId",
-									"value": "5",
-									"description": "The identifier of the manager profile to remove."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "List Gym Managers",
-					"description": "Returns a list of all managers assigned to a specific branch.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/managers",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym",
-								"managers"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "View Subscription",
-					"description": "Displays the gym's current SaaS plan tier, billing cycle, and member/staff usage limits.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/subscription",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"gyms",
-								":gym",
-								"subscription"
-							],
-							"variable": [
-								{
-									"key": "gym",
-									"value": "1"
-								}
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "05. Gym Discovery",
-			"description": "Public or onboarding-level endpoints for finding and viewing gyms.",
-			"item": [
-				{
 					"name": "Search Gyms",
-					"description": "Search for gyms by name, address, or city. Paginated.",
+					"description": "Search for gyms during onboarding.",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/gyms?q=elite&city=Cairo",
+							"raw": "{{baseUrl}}/gyms?q=elite",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -755,13 +235,7 @@
 							"query": [
 								{
 									"key": "q",
-									"value": "elite",
-									"description": "Search query for name or address."
-								},
-								{
-									"key": "city",
-									"value": "Cairo",
-									"description": "Filter results by city."
+									"value": "elite"
 								}
 							]
 						}
@@ -769,8 +243,17 @@
 				},
 				{
 					"name": "Get Gym Details",
-					"description": "Retrieve comprehensive contact and location details for a single gym branch.",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -790,17 +273,20 @@
 							]
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "06. Membership Plans",
-			"description": "Browsing available plans for a gym and administrative plan management.",
-			"item": [
+				},
 				{
 					"name": "Browse Plans for Gym",
-					"description": "Lists all active membership plans offered by a specific gym.",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -823,13 +309,22 @@
 					}
 				},
 				{
-					"name": "Get Plan Details (Discovery)",
-					"description": "Retrieves plan details including the recurring weekly schedule.",
+					"name": "Get Plan Details",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/gyms/:gym/membership-plans/:plan",
+							"raw": "{{baseUrl}}/gyms/:gym/membership-plans/:plan_id",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -837,7 +332,7 @@
 								"gyms",
 								":gym",
 								"membership-plans",
-								":plan"
+								":plan_id"
 							],
 							"variable": [
 								{
@@ -845,17 +340,15 @@
 									"value": "1"
 								},
 								{
-									"key": "plan",
-									"value": "5",
-									"description": "The identifier of the membership plan."
+									"key": "plan_id",
+									"value": "5"
 								}
 							]
 						}
 					}
 				},
 				{
-					"name": "Create Plan (Manager)",
-					"description": "Adds a new membership option to the gym's catalog. Defines billing and capacity rules.",
+					"name": "Enroll (Becomes Member)",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -871,13 +364,72 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Monthly HIIT Pack\",\n  \"billing_type\": \"session\",\n  \"price\": 500.00,\n  \"sessions_per_cycle\": 12,\n  \"is_active\": true\n}",
+							"raw": "{\n  \"plan_id\": 5,\n  \"payment_method\": \"tok_visa\",\n  \"gym_id\": 1\n}",
 							"options": {
 								"raw": {
 									"language": "json"
 								}
 							}
 						},
+						"url": {
+							"raw": "{{baseUrl}}/memberships",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Common (Active Roles)",
+			"description": "Endpoints shared by all roles (member, coach, manager, owner) once a gym context is established.",
+			"item": [
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Gym Plans",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
 						"url": {
 							"raw": "{{baseUrl}}/membership-plans",
 							"host": [
@@ -890,8 +442,7 @@
 					}
 				},
 				{
-					"name": "Update Plan (Manager)",
-					"description": "Modifies an existing plan. Changes apply to future purchases only.",
+					"name": "Get Plan Details",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -903,17 +454,8 @@
 								}
 							]
 						},
-						"method": "PUT",
+						"method": "GET",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"name\": \"Monthly HIIT Pack Updated\",\n  \"price\": 550.00\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
 							"raw": "{{baseUrl}}/membership-plans/:plan",
 							"host": [
@@ -931,122 +473,9 @@
 							]
 						}
 					}
-				}
-			]
-		},
-		{
-			"name": "07. Memberships (Member)",
-			"description": "Member-side membership management: enrollment, history, and check-in.",
-			"item": [
-				{
-					"name": "Enroll / Purchase",
-					"description": "Enrolls a user in a plan. Handles payment and automated session generation.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"plan_id\": 5,\n  \"payment_method\": \"payment_gateway_token\",\n  \"gym_id\": 1,\n  \"emergency_contact_name\": \"Jane Doe\",\n  \"emergency_contact_number\": \"+201...\",\n  \"health_info\": \"No allergies\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/memberships",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"memberships"
-							]
-						}
-					}
 				},
 				{
-					"name": "Get My Memberships",
-					"description": "Lists all memberships (active, frozen, expired) belonging to the user.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/memberships",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"memberships"
-							]
-						}
-					}
-				},
-				{
-					"name": "Scan QR for Entry",
-					"description": "Processes a scanned QR code to record gym entry or session attendance.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"unique_code\": \"GYM-A3F2B9C1\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/checkins/scan",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"checkins",
-								"scan"
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "08. Sessions (Coach & Manager)",
-			"description": "Endpoints for managing group classes and generating attendance QR codes.",
-			"item": [
-				{
-					"name": "List Sessions",
-					"description": "Lists all gym sessions. Paginated. Filterable by date or status.",
+					"name": "List Gym Sessions",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1072,8 +501,7 @@
 					}
 				},
 				{
-					"name": "Generate Session QR (Coach)",
-					"description": "Generates a unique, short-lived QR code for a specific session.",
+					"name": "Get Session Details",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1085,31 +513,896 @@
 								}
 							]
 						},
-						"method": "POST",
+						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/sessions/:session/qr",
+							"raw": "{{baseUrl}}/sessions/:session",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"sessions",
-								":session",
-								"qr"
+								":session"
 							],
 							"variable": [
 								{
 									"key": "session",
-									"value": "1",
-									"description": "The identifier of the active session."
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Owner",
+			"description": "Chain and multi-branch management actions for Owners.",
+			"item": [
+				{
+					"name": "Gym Chain",
+					"item": [
+						{
+							"name": "Get Chain",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gym-chains/:gym_chain",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gym-chains",
+										":gym_chain"
+									],
+									"variable": [
+										{
+											"key": "gym_chain",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Chain",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"New Chain Name\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/gym-chains/:gym_chain",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gym-chains",
+										":gym_chain"
+									],
+									"variable": [
+										{
+											"key": "gym_chain",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Access Policy",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"member_access_policy\": \"all_branches\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/gym-chains/:gym_chain/access-policy",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gym-chains",
+										":gym_chain",
+										"access-policy"
+									],
+									"variable": [
+										{
+											"key": "gym_chain",
+											"value": "1"
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Branches",
+					"item": [
+						{
+							"name": "List Branches",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gym-chains/:gym_chain/branches",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gym-chains",
+										":gym_chain",
+										"branches"
+									],
+									"variable": [
+										{
+											"key": "gym_chain",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Add Branch",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"New Branch\",\n  \"address\": \"Address\",\n  \"city\": \"City\",\n  \"opening_hours\": \"9-5\",\n  \"phone\": \"+20\",\n  \"email\": \"branch@gym.com\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/gym-chains/:gym_chain/branches",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gym-chains",
+										":gym_chain",
+										"branches"
+									],
+									"variable": [
+										{
+											"key": "gym_chain",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Activate Branch",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/activate",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"activate"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Deactivate Branch",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/deactivate",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"deactivate"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Hierarchy & SaaS",
+					"item": [
+						{
+							"name": "Promote Manager",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"user_id\": 10\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/managers",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"managers"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Demote Manager",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/managers/:managerId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"managers",
+										":managerId"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										},
+										{
+											"key": "managerId",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "View Subscription",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/subscription",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"subscription"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Assign Manager (Legacy)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"user_id\": 10\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/manager",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"manager"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Remove Manager (Legacy)",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/gyms/:gym/manager",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"gyms",
+										":gym",
+										"manager"
+									],
+									"variable": [
+										{
+											"key": "gym",
+											"value": "1"
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05. Manager",
+			"description": "Branch-level administrative actions for Managers and Owners.",
+			"item": [
+				{
+					"name": "List Managers",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gyms/:gym/managers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								":gym",
+								"managers"
+							],
+							"variable": [
+								{
+									"key": "gym",
+									"value": "1"
 								}
 							]
 						}
 					}
 				},
 				{
-					"name": "Generate Gym QR (Manager)",
-					"description": "Generates a persistent gym-wide QR code for general facility usage entry.",
+					"name": "Update Branch Info",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Branch Name\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gyms/:gym",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"gyms",
+								":gym"
+							],
+							"variable": [
+								{
+									"key": "gym",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Manage Membership Plans",
+					"item": [
+						{
+							"name": "Create Plan",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Plan Name\",\n  \"billing_type\": \"session\",\n  \"price\": 100\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans"
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Plan",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Plan Name\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Activate Plan",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan/activate",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan",
+										"activate"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Deactivate Plan",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan/deactivate",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan",
+										"deactivate"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "List Plan Schedule",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan/schedule",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan",
+										"schedule"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Add Weekly Slot",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"day_of_week\": 1,\n  \"start_time\": \"18:00\",\n  \"end_time\": \"19:00\",\n  \"coach_id\": 2\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan/schedule",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan",
+										"schedule"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Remove Weekly Slot",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/membership-plans/:plan/schedule/:slot",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"membership-plans",
+										":plan",
+										"schedule",
+										":slot"
+									],
+									"variable": [
+										{
+											"key": "plan",
+											"value": "5"
+										},
+										{
+											"key": "slot",
+											"value": "1"
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Cancel Session",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Gym maintenance\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/sessions/:session/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								":session",
+								"cancel"
+							],
+							"variable": [
+								{
+									"key": "session",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Generate Gym QR",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1145,12 +1438,408 @@
 			]
 		},
 		{
-			"name": "09. Super Admin (Docs)",
-			"description": "Platform-wide management endpoints for Super Admins (Root, Admin, Support, Billing).",
+			"name": "06. Coach",
+			"description": "Endpoints for class coaches: session management and QR codes.",
+			"item": [
+				{
+					"name": "Mark Session Active",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/sessions/:session/mark-active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								":session",
+								"mark-active"
+							],
+							"variable": [
+								{
+									"key": "session",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark Session Completed",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/sessions/:session/mark-completed",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								":session",
+								"mark-completed"
+							],
+							"variable": [
+								{
+									"key": "session",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Session",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Coach emergency\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/sessions/:session/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								":session",
+								"cancel"
+							],
+							"variable": [
+								{
+									"key": "session",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Generate Session QR",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/sessions/:session/qr",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"sessions",
+								":session",
+								"qr"
+							],
+							"variable": [
+								{
+									"key": "session",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "07. Member",
+			"description": "Endpoints for enrolled gym members.",
+			"item": [
+				{
+					"name": "List My Memberships",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Membership Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/:membership",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								":membership"
+							],
+							"variable": [
+								{
+									"key": "membership",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get My Schedule",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/:membership/schedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								":membership",
+								"schedule"
+							],
+							"variable": [
+								{
+									"key": "membership",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Membership",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/:membership/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								":membership",
+								"cancel"
+							],
+							"variable": [
+								{
+									"key": "membership",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Freeze Membership",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Injury\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/memberships/:membership/freeze",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								":membership",
+								"freeze"
+							],
+							"variable": [
+								{
+									"key": "membership",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Unfreeze Membership",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/memberships/:membership/unfreeze",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"memberships",
+								":membership",
+								"unfreeze"
+							],
+							"variable": [
+								{
+									"key": "membership",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scan QR for Check-in",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unique_code\": \"SES-randomstring\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checkins/scan",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checkins",
+								"scan"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "08. Super Admin (Planned)",
+			"description": "Platform-level administrative actions.",
 			"item": [
 				{
 					"name": "List All Gyms",
-					"description": "Returns a list of all gyms on the platform with status filters.",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1178,7 +1867,6 @@
 				},
 				{
 					"name": "Approve Gym",
-					"description": "Activates a pending gym account and its initial subscription.",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1202,52 +1890,6 @@
 								"gyms",
 								":id",
 								"approve"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "1",
-									"description": "The identifier of the pending gym."
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Impersonate Owner",
-					"description": "Issues a short-lived impersonation token to act as a gym owner for support purposes.",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"role\": \"owner\",\n  \"reason\": \"Debugging dashboard analytics issue\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/super/gyms/:id/impersonate",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"super",
-								"gyms",
-								":id",
-								"impersonate"
 							],
 							"variable": [
 								{
