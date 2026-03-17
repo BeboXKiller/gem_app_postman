@@ -4,7 +4,7 @@ This repository contains the Postman collection for testing the gemApp API.
 
 ## Setup
 
-1. Import `gemApp.postman_collection.json` into Postman.
+1. Import `endpoints.json` into Postman.
 2. Configure the following collection variables:
    - `baseUrl`: The base URL of your API (default: `http://localhost/api/v1`).
    - `admin_email`: Email for auth testing.
